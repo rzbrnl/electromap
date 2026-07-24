@@ -1619,6 +1619,8 @@
     if (isNaN(originLat)) { originLat = userLat; originLng = userLng; }
 
     ChargerMap.showRoute(originLat, originLng, destLat, destLng, destInput.value, routeStops.length > 0 ? routeStops : null);
+    // Auto-start navigation after route is loaded
+    setTimeout(function() { ChargerMap.startNavigation(); }, 1500);
   }
   window.startRouteWithStops = startRouteWithStops;
 

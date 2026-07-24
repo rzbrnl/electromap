@@ -209,20 +209,57 @@ var ChargerMap = (function() {
         else { instruction = step.name || 'Continúa'; }
 
         var stepDist = (step.distance / 1000).toFixed(1);
-        stepsHtml += '<div class="nav-step' + (i === 0 ? ' active' : '') + '" id="nav-step-' + i + '"><div class="nav-step-icon">' + icon + '</div><div class="nav-step-info"><div class="nav-step-text">' + instruction + '</div><div class="nav-step-dist">' + stepDist + ' km</div></div></div>';
+        stepsHtml += '<div class="nav-step" data-km="' + stepDist + '" data-idx="' + i + '"><div class="nav-step-icon">' + icon + '</div><div class="nav-step-info"><div class="nav-step-text">' + instruction + '</div><div class="nav-step-dist">' + stepDist + ' km</div></div></div>';
       });
     }
 
-    // Add charging stops at the top of directions
-    var stopsHtml = '';
+    // Interleave charging stops with directions based on distance
     if (stops && stops.length > 0) {
-      stopsHtml = stops.map(function(s, i) {
-        return '<div class="nav-step" style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;"><div class="nav-step-icon">⚡</div><div class="nav-step-info"><div class="nav-step-text" style="font-weight:600;">Parada ' + (i + 1) + ': ' + s.charger.name + '</div><div class="nav-step-dist">' + (s.charger.operator || '') + ' · ' + s.distFromStart.toFixed(0) + ' km</div></div></div>';
-      }).join('');
+      var stepsEl = document.createElement('div');
+      stepsEl.innerHTML = stepsHtml;
+      var stepDivs = Array.from(stepsEl.children);
+      var cumulativeKm = 0;
+      var stopIdx = 0;
+
+      // Calculate cumulative km for each step
+      stepDivs.forEach(function(div) {
+        cumulativeKm += parseFloat(div.dataset.km) || 0;
+        // Insert stops that should appear before/after this step
+        while (stopIdx < stops.length && stops[stopIdx].distFromStart <= cumulativeKm) {
+          var s = stops[stopIdx];
+          var stopDiv = document.createElement('div');
+          stopDiv.className = 'nav-step';
+          stopDiv.style.cssText = 'background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;';
+          stopDiv.innerHTML = '<div class="nav-step-icon">⚡</div><div class="nav-step-info"><div class="nav-step-text" style="font-weight:600;">Parada: ' + s.charger.name + '</div><div class="nav-step-dist">' + (s.charger.operator || '') + ' · ' + s.distFromStart.toFixed(0) + ' km</div></div>';
+          stepsEl.insertBefore(stopDiv, div);
+          stopIdx++;
+        }
+      });
+      // Add remaining stops at the end
+      while (stopIdx < stops.length) {
+        var s2 = stops[stopIdx];
+        var stopDiv2 = document.createElement('div');
+        stopDiv2.className = 'nav-step';
+        stopDiv2.style.cssText = 'background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;';
+        stopDiv2.innerHTML = '<div class="nav-step-icon">⚡</div><div class="nav-step-info"><div class="nav-step-text" style="font-weight:600;">Parada: ' + s2.charger.name + '</div><div class="nav-step-dist">' + (s2.charger.operator || '') + ' · ' + s2.distFromStart.toFixed(0) + ' km</div></div>';
+        stepsEl.appendChild(stopDiv2);
+        stopIdx++;
+      }
+      stepsHtml = stepsEl.innerHTML;
+    } else {
+      // Rebuild stepsHtml with proper IDs
+      var tmpEl = document.createElement('div');
+      tmpEl.innerHTML = stepsHtml;
+      stepsHtml = '';
+      var idx = 0;
+      Array.from(tmpEl.children).forEach(function(div) {
+        stepsHtml += div.outerHTML;
+        idx++;
+      });
     }
 
     var durationText = duration >= 60 ? Math.floor(duration / 60) + 'h ' + (duration % 60) + ' min' : duration + ' min';
-    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + durationText + '</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stopsHtml + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">Iniciar ruta</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
+    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + durationText + '</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">Iniciar ruta</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
   }
 
   // Voice navigation
