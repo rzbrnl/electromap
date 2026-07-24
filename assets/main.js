@@ -1586,7 +1586,7 @@
         '<div style="font-size:13px;color:var(--text-muted);">Paradas de carga sugeridas: <b>' + stops.length + '</b></div>' +
       '</div>' +
       stopsHtml +
-      '<button class="btn-primary" style="width:100%;margin-top:12px;" onclick="document.getElementById(\'route-modal\').classList.add(\'hidden\');showRouteOnMap({lat:' + destLat + ',lng:' + destLng + ',name:\'' + dest.replace(/'/g, "\\'") + '\'});">Iniciar ruta</button>';
+      '<button class="btn-primary" style="width:100%;margin-top:12px;" onclick="startRouteWithStops()">Iniciar ruta</button>';
 
     // Show route on map
     if (routePolyline) { ChargerMap.removeRoute(); }
@@ -1606,6 +1606,38 @@
     var h = Math.floor(minutes / 60);
     var m = minutes % 60;
     return h + 'h ' + m + 'min';
+  }
+
+  function startRouteWithStops() {
+    document.getElementById('route-modal').classList.add('hidden');
+    var destInput = document.getElementById('route-destination');
+    var destLat = parseFloat(destInput.dataset.lat);
+    var destLng = parseFloat(destInput.dataset.lng);
+
+    if (routeStops.length === 0) {
+      showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
+      return;
+    }
+
+    var originLat = parseFloat(document.getElementById('route-origin').dataset.lat);
+    var originLng = parseFloat(document.getElementById('route-origin').dataset.lng);
+
+    var waypoints = [];
+    if (originLat && originLng) waypoints.push(originLng + ',' + originLat);
+    routeStops.forEach(function(s) { waypoints.push(s.charger.lng + ',' + s.charger.lat); });
+    waypoints.push(destLng + ',' + destLat);
+
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + waypoints.join(';') + '?overview=full&geometries=geojson';
+    fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+      if (data.code === 'Ok' && data.routes && data.routes[0]) {
+        ChargerMap.showRoute(originLat, originLng, destLat, destLng, destInput.value);
+        showToast('Ruta con ' + routeStops.length + ' parada(s) de carga');
+      } else {
+        showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
+      }
+    }).catch(function() {
+      showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
+    });
   }
 
   // === EDIT STATION MODAL (ADMIN) ===
