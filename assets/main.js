@@ -1639,6 +1639,7 @@
       showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
     });
   }
+  window.startRouteWithStops = startRouteWithStops;
 
   // === EDIT STATION MODAL (ADMIN) ===
   var editStationMap = null;
