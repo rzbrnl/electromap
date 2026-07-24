@@ -216,21 +216,6 @@ var ChargerMap = (function() {
       });
     }
 
-        var icon = '→';
-        var instruction = '';
-        var t = step.maneuver.type;
-        if (t === 'arrive') { icon = '📍'; instruction = 'Llegaste a tu destino'; }
-        else if (t === 'depart') { icon = '🚗'; instruction = step.name ? 'Sal por ' + step.name : 'Comienza a conducir'; }
-        else if (t === 'turn') { icon = step.maneuver.modifier === 'right' ? '➡️' : '⬅️'; instruction = step.maneuver.modifier === 'right' ? 'Gira a la derecha' : 'Gira a la izquierda'; if (step.name) instruction += ' en ' + step.name; }
-        else if (t === 'new name' || t === 'continue') { icon = '↑'; instruction = step.name ? 'Sigue por ' + step.name : 'Continúa recto'; }
-        else if (t === 'roundabout') { icon = '🔄'; instruction = 'En la rotonda, toma la salida ' + (step.maneuver.exit || ''); }
-        else { instruction = step.name || 'Continúa'; }
-
-        var stepDist = (step.distance / 1000).toFixed(1);
-        stepsHtml += '<div class="nav-step" data-km="' + stepDist + '" data-idx="' + i + '"><div class="nav-step-icon">' + icon + '</div><div class="nav-step-info"><div class="nav-step-text">' + instruction + '</div><div class="nav-step-dist">' + stepDist + ' km</div></div></div>';
-      });
-    }
-
     // Interleave charging stops with directions based on distance
     if (stops && stops.length > 0) {
       var stepsEl = document.createElement('div');
