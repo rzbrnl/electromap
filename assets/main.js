@@ -1460,6 +1460,8 @@
     var timer;
     input.addEventListener('input', function() {
       clearTimeout(timer);
+      input.dataset.lat = '';
+      input.dataset.lng = '';
       var q = this.value.trim();
       if (q.length < 3) { suggestions.style.display = 'none'; return; }
       timer = setTimeout(function() {
@@ -1468,14 +1470,24 @@
           .then(function(data) {
             if (data.status === 'OK' && data.predictions && data.predictions.length > 0) {
               suggestions.innerHTML = data.predictions.map(function(p) {
-                return '<div class="route-suggestion" data-desc="' + p.description.replace(/"/g, '&quot;') + '" style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);color:var(--text);">' + p.description + '</div>';
+                return '<div class="route-suggestion" data-desc="' + p.description.replace(/"/g, '&quot;') + '" data-pid="' + p.place_id + '" style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);color:var(--text);">' + p.description + '</div>';
               }).join('');
               suggestions.style.display = 'block';
               suggestions.querySelectorAll('.route-suggestion').forEach(function(item) {
                 item.addEventListener('mousedown', function(e) {
                   e.preventDefault();
                   input.value = this.dataset.desc;
+                  var pid = this.dataset.pid;
                   suggestions.style.display = 'none';
+                  // Fetch place details for coordinates
+                  fetch('/api/places?type=details&place_id=' + pid)
+                    .then(function(r) { return r.json(); })
+                    .then(function(d) {
+                      if (d.status === 'OK' && d.result && d.result.geometry) {
+                        input.dataset.lat = d.result.geometry.location.lat;
+                        input.dataset.lng = d.result.geometry.location.lng;
+                      }
+                    }).catch(function() {});
                 });
               });
             } else {
