@@ -237,10 +237,10 @@
           var km = (data.routes[0].distance / 1000).toFixed(1);
           var min = Math.round(data.routes[0].duration / 60);
           distEl.textContent = km + ' km';
-          durEl.textContent = min + ' min en auto';
+          durEl.textContent = formatDuration(min) + ' en auto';
           durEl.style.display = 'block';
           charger.drivingDistance = data.routes[0].distance / 1000;
-          charger.drivingDuration = min + ' min';
+          charger.drivingDuration = formatDuration(min);
         } else { distEl.textContent = 'N/A'; }
       }).catch(function() { distEl.textContent = 'N/A'; });
     } else {
@@ -1555,12 +1555,7 @@
 
     // Display results
     routeStops = stops;
-    resultsEl.innerHTML =
-      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;">' +
-        '<div style="font-weight:600;color:var(--text);margin-bottom:4px;">Resumen de ruta</div>' +
-        '<div style="font-size:13px;color:var(--text-muted);">Distancia total: <b>' + totalKm + ' km</b> · Duración: <b>' + formatDuration(totalMin) + '</b></div>' +
-        '<div style="font-size:13px;color:var(--text-muted);">Paradas de carga sugeridas: <b>' + stops.length + '</b></div>' +
-      '</div>' +
+    var stopsHtml = stops.length > 0 ?
       stops.map(function(s, i) {
         var power = s.charger.connections && s.charger.connections[0] ? (s.charger.connections[0].powerKW || '') : '';
         return '<div class="admin-report-item">' +
@@ -1569,8 +1564,17 @@
           '<div class="admin-report-desc">' + s.charger.operator + (power ? ' · ' + power + ' kW' : '') + '</div>' +
           '<div class="admin-report-actions"><button class="admin-action-btn" onclick="ChargerMap.centerOnLocation(' + s.charger.lat + ',' + s.charger.lng + ',15);ChargerMap.showSidebar(' + JSON.stringify(s.charger).replace(/"/g, '&quot;') + ')">Ver en mapa</button></div>' +
         '</div>';
-      }).join('') ||
-      '<div style="text-align:center;padding:16px;color:var(--text-muted);">No se encontraron cargadores necesarios en esta ruta. Tu autonomía podría ser suficiente.</div>';
+      }).join('')
+      : '<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:13px;">Tu autonomía parece suficiente para esta ruta sin paradas adicionales.</div>';
+
+    resultsEl.innerHTML =
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;">' +
+        '<div style="font-weight:600;color:var(--text);margin-bottom:4px;">Resumen de ruta</div>' +
+        '<div style="font-size:13px;color:var(--text-muted);">Distancia total: <b>' + totalKm + ' km</b> · Duración: <b>' + formatDuration(totalMin) + '</b></div>' +
+        '<div style="font-size:13px;color:var(--text-muted);">Paradas de carga sugeridas: <b>' + stops.length + '</b></div>' +
+      '</div>' +
+      stopsHtml +
+      '<button class="btn-primary" style="width:100%;margin-top:12px;" onclick="document.getElementById(\'route-modal\').classList.add(\'hidden\');showRouteOnMap({lat:' + destLat + ',lng:' + destLng + ',name:\'' + dest.replace(/'/g, "\\'") + '\'});">Iniciar ruta</button>';
 
     // Show route on map
     if (routePolyline) { ChargerMap.removeRoute(); }

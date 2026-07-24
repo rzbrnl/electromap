@@ -197,7 +197,8 @@ var ChargerMap = (function() {
 
     console.log('Nav step coords:', navStepCoords.length, 'steps');
 
-    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + duration + ' min</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">🔊 Iniciar navegación con voz</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
+    var durationText = duration >= 60 ? Math.floor(duration / 60) + 'h ' + (duration % 60) + ' min' : duration + ' min';
+    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + durationText + '</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">Iniciar ruta</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
   }
 
   // Voice navigation
@@ -273,7 +274,7 @@ var ChargerMap = (function() {
         btn.className = 'nav-start-btn stop';
         btn.onclick = function() { closeNavigation(); };
       } else {
-        btn.textContent = '🔊 Iniciar navegación con voz';
+        btn.textContent = '🔊 Iniciar ruta con voz';
         btn.className = 'nav-start-btn';
         btn.onclick = startNavigation;
       }
