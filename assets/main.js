@@ -1614,30 +1614,11 @@
     var destLat = parseFloat(destInput.dataset.lat);
     var destLng = parseFloat(destInput.dataset.lng);
 
-    if (routeStops.length === 0) {
-      showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
-      return;
-    }
-
     var originLat = parseFloat(document.getElementById('route-origin').dataset.lat);
     var originLng = parseFloat(document.getElementById('route-origin').dataset.lng);
+    if (isNaN(originLat)) { originLat = userLat; originLng = userLng; }
 
-    var waypoints = [];
-    if (originLat && originLng) waypoints.push(originLng + ',' + originLat);
-    routeStops.forEach(function(s) { waypoints.push(s.charger.lng + ',' + s.charger.lat); });
-    waypoints.push(destLng + ',' + destLat);
-
-    var url = 'https://router.project-osrm.org/route/v1/driving/' + waypoints.join(';') + '?overview=full&geometries=geojson';
-    fetch(url).then(function(r) { return r.json(); }).then(function(data) {
-      if (data.code === 'Ok' && data.routes && data.routes[0]) {
-        ChargerMap.showRoute(originLat, originLng, destLat, destLng, destInput.value);
-        showToast('Ruta con ' + routeStops.length + ' parada(s) de carga');
-      } else {
-        showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
-      }
-    }).catch(function() {
-      showRouteOnMap({ lat: destLat, lng: destLng, name: destInput.value });
-    });
+    ChargerMap.showRoute(originLat, originLng, destLat, destLng, destInput.value, routeStops.length > 0 ? routeStops : null);
   }
   window.startRouteWithStops = startRouteWithStops;
 

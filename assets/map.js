@@ -128,7 +128,7 @@ var ChargerMap = (function() {
   }
   function onMapEvent(event, callback) { if (map) map.on(event, callback); }
 
-  function showRoute(originLat, originLng, destLat, destLng, destName) {
+  function showRoute(originLat, originLng, destLat, destLng, destName, stops) {
     if (currentRoute) { map.removeLayer(currentRoute); currentRoute = null; }
     routeMarkers.forEach(function(m) { map.removeLayer(m); });
     routeMarkers = [];
@@ -141,11 +141,30 @@ var ChargerMap = (function() {
     var destMarker = L.marker([destLat, destLng], { icon: destIcon }).addTo(map).bindPopup(destName);
     routeMarkers.push(destMarker);
 
-    var bounds = L.latLngBounds([[originLat, originLng], [destLat, destLng]]);
-    map.fitBounds(bounds, { padding: [80, 80] });
+    // Add charging stop markers
+    if (stops && stops.length > 0) {
+      stops.forEach(function(s) {
+        var stopIcon = L.divIcon({
+          html: '<div style="width:28px;height:28px;background:#f59e0b;border-radius:50%;border:3px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);font-size:12px;">⚡</div>',
+          className: '', iconSize: [28, 28], iconAnchor: [14, 14]
+        });
+        var m = L.marker([s.charger.lat, s.charger.lng], { icon: stopIcon }).addTo(map).bindPopup('Parada: ' + s.charger.name);
+        routeMarkers.push(m);
+      });
+    }
 
-    // Use OSRM for route display on our map
-    var url = 'https://router.project-osrm.org/route/v1/driving/' + originLng + ',' + originLat + ';' + destLng + ',' + destLat + '?overview=full&geometries=geojson&steps=true';
+    var points = [[originLat, originLng]];
+    if (stops) stops.forEach(function(s) { points.push([s.charger.lat, s.charger.lng]); });
+    points.push([destLat, destLng]);
+    var bounds = L.latLngBounds(points);
+    map.fitBounds(bounds, { padding: [60, 60] });
+
+    // Build OSRM waypoints
+    var osrmPoints = originLng + ',' + originLat;
+    if (stops) stops.forEach(function(s) { osrmPoints += ';' + s.charger.lng + ',' + s.charger.lat; });
+    osrmPoints += ';' + destLng + ',' + destLat;
+
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + osrmPoints + '?overview=full&geometries=geojson&steps=true';
     fetch(url).then(function(r) { return r.json(); }).then(function(data) {
       if (data.code === 'Ok') {
         var route = data.routes[0];
@@ -153,12 +172,12 @@ var ChargerMap = (function() {
         currentRoute = L.polyline(coords, { color: '#3b82f6', weight: 5, opacity: 0.8 }).addTo(map);
         var distance = (route.distance / 1000).toFixed(1);
         var duration = Math.round(route.duration / 60);
-        showNavPanel(route, distance, duration);
+        showNavPanel(route, distance, duration, stops);
       }
     }).catch(function(err) { console.error('Route error:', err); });
   }
 
-  function showNavPanel(route, distance, duration) {
+  function showNavPanel(route, distance, duration, stops) {
     var panel = document.getElementById('navigation-panel');
     if (!panel) {
       panel = document.createElement('div');
@@ -173,7 +192,6 @@ var ChargerMap = (function() {
       route.legs[0].steps.forEach(function(step, i) {
         if (!step.maneuver) return;
 
-        // Store step coordinates from maneuver location
         if (step.maneuver.location && step.maneuver.location.length >= 2) {
           navStepCoords.push({ lat: step.maneuver.location[1], lng: step.maneuver.location[0] });
         } else {
@@ -195,10 +213,16 @@ var ChargerMap = (function() {
       });
     }
 
-    console.log('Nav step coords:', navStepCoords.length, 'steps');
+    // Add charging stops at the top of directions
+    var stopsHtml = '';
+    if (stops && stops.length > 0) {
+      stopsHtml = stops.map(function(s, i) {
+        return '<div class="nav-step" style="background:rgba(245,158,11,0.1);border-left:3px solid #f59e0b;"><div class="nav-step-icon">⚡</div><div class="nav-step-info"><div class="nav-step-text" style="font-weight:600;">Parada ' + (i + 1) + ': ' + s.charger.name + '</div><div class="nav-step-dist">' + (s.charger.operator || '') + ' · ' + s.distFromStart.toFixed(0) + ' km</div></div></div>';
+      }).join('');
+    }
 
     var durationText = duration >= 60 ? Math.floor(duration / 60) + 'h ' + (duration % 60) + ' min' : duration + ' min';
-    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + durationText + '</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">Iniciar ruta</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
+    panel.innerHTML = '<div class="nav-header"><div class="nav-summary"><span class="nav-distance">' + distance + ' km</span><span class="nav-time">· ' + durationText + '</span></div><button class="nav-close" onclick="ChargerMap.closeNavigation()">✕</button></div><div class="nav-steps">' + stopsHtml + stepsHtml + '</div><div class="nav-actions"><button class="nav-start-btn" onclick="ChargerMap.startNavigation()">Iniciar ruta</button><button class="nav-google-btn" onclick="ChargerMap.openNavigation()">Google Maps</button></div>';
   }
 
   // Voice navigation
