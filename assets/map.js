@@ -191,14 +191,35 @@ var ChargerMap = (function() {
     if (route.legs) {
       route.legs.forEach(function(leg, legIdx) {
         if (!leg.steps) return;
+        var isLastLeg = (legIdx === route.legs.length - 1);
         leg.steps.forEach(function(step, i) {
           if (!step.maneuver) return;
+
+          var t = step.maneuver.type;
+          // Skip intermediate arrive/depart steps between waypoints
+          if (!isLastLeg && t === 'arrive') return;
+          if (legIdx > 0 && i === 0 && t === 'depart') return;
 
           if (step.maneuver.location && step.maneuver.location.length >= 2) {
             navStepCoords.push({ lat: step.maneuver.location[1], lng: step.maneuver.location[0] });
           } else {
             navStepCoords.push(null);
           }
+
+          var icon = '→';
+          var instruction = '';
+          if (t === 'arrive') { icon = '📍'; instruction = 'Llegaste a tu destino'; }
+          else if (t === 'depart') { icon = '🚗'; instruction = step.name ? 'Sal por ' + step.name : 'Comienza a conducir'; }
+          else if (t === 'turn') { icon = step.maneuver.modifier === 'right' ? '➡️' : '⬅️'; instruction = step.maneuver.modifier === 'right' ? 'Gira a la derecha' : 'Gira a la izquierda'; if (step.name) instruction += ' en ' + step.name; }
+          else if (t === 'new name' || t === 'continue') { icon = '↑'; instruction = step.name ? 'Sigue por ' + step.name : 'Continúa recto'; }
+          else if (t === 'roundabout') { icon = '🔄'; instruction = 'En la rotonda, toma la salida ' + (step.maneuver.exit || ''); }
+          else { instruction = step.name || 'Continúa'; }
+
+          var stepDist = (step.distance / 1000).toFixed(1);
+          stepsHtml += '<div class="nav-step" data-km="' + stepDist + '"><div class="nav-step-icon">' + icon + '</div><div class="nav-step-info"><div class="nav-step-text">' + instruction + '</div><div class="nav-step-dist">' + stepDist + ' km</div></div></div>';
+        });
+      });
+    }
 
           var icon = '→';
           var instruction = '';
