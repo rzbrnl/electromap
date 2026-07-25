@@ -286,8 +286,7 @@ var ChargerMap = (function() {
     if (!routeDestination) return;
     navActive = true;
     navCurrentStep = 0;
-    var clusterContainer = markers._container;
-    if (clusterContainer) clusterContainer.style.opacity = '0.3';
+    document.getElementById('map').classList.add('nav-active');
     speak('Navegación iniciada. Sigue las instrucciones en pantalla.');
 
     // Start GPS tracking
@@ -329,8 +328,7 @@ var ChargerMap = (function() {
 
   function stopNavigation() {
     navActive = false;
-    var clusterContainer = markers._container;
-    if (clusterContainer) clusterContainer.style.opacity = '1';
+    document.getElementById('map').classList.remove('nav-active');
     if (navWatchId) {
       navigator.geolocation.clearWatch(navWatchId);
       navWatchId = null;

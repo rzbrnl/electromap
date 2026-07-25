@@ -1259,6 +1259,19 @@ button.top-btn-accent-mobile {
   background: var(--accent-hover);
 }
 
+/* Dim markers during navigation */
+#map.nav-active .charger-marker-wrapper {
+  opacity: 0.25 !important;
+  transition: opacity 0.3s;
+}
+
+#map.nav-active .marker-cluster-small,
+#map.nav-active .marker-cluster-medium,
+#map.nav-active .marker-cluster-large {
+  opacity: 0.25 !important;
+  transition: opacity 0.3s;
+}
+
 /* Navigation Panel */
 .navigation-panel {
   position: fixed;
