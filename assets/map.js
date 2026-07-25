@@ -286,6 +286,7 @@ var ChargerMap = (function() {
     if (!routeDestination) return;
     navActive = true;
     navCurrentStep = 0;
+    markers.setOpacity(0.3);
     speak('Navegación iniciada. Sigue las instrucciones en pantalla.');
 
     // Start GPS tracking
@@ -327,6 +328,7 @@ var ChargerMap = (function() {
 
   function stopNavigation() {
     navActive = false;
+    markers.setOpacity(1);
     if (navWatchId) {
       navigator.geolocation.clearWatch(navWatchId);
       navWatchId = null;
