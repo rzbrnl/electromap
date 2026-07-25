@@ -1260,14 +1260,12 @@ button.top-btn-accent-mobile {
 }
 
 /* Dim markers during navigation */
-#map.nav-active .charger-marker-wrapper {
+#map.nav-active .leaflet-marker-icon {
   opacity: 0.25 !important;
   transition: opacity 0.3s;
 }
 
-#map.nav-active .marker-cluster-small,
-#map.nav-active .marker-cluster-medium,
-#map.nav-active .marker-cluster-large {
+#map.nav-active .charger-marker {
   opacity: 0.25 !important;
   transition: opacity 0.3s;
 }
