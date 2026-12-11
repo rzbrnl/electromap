@@ -54,15 +54,9 @@ var ChargerMap = (function() {
     map.eachLayer(function(layer) {
       if (layer instanceof L.TileLayer) map.removeLayer(layer);
     });
-    if (isDark) {
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '', subdomains: 'abcd', maxZoom: 20
-      }).addTo(map);
-    } else {
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '', subdomains: 'abcd', maxZoom: 19
-      }).addTo(map);
-    }
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap', maxZoom: 19
+    }).addTo(map);
     map.invalidateSize();
   }
 

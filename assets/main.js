@@ -972,8 +972,8 @@
     stationPickerMap = L.map('station-map-picker', { zoomControl: false }).setView([centerLat, centerLng], 14);
 
     var isDark = currentTheme === 'dark';
-    L.tileLayer(isDark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: ''
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
     }).addTo(stationPickerMap);
 
     stationMarker = L.marker([centerLat, centerLng], { draggable: true, icon: createStationIcon() }).addTo(stationPickerMap);
@@ -1689,7 +1689,7 @@
     if (editStationMap) { editStationMap.remove(); editStationMap = null; }
     editStationMap = L.map('edit-station-map', { zoomControl: false }).setView([charger.lat, charger.lng], 15);
     var isDark = currentTheme === 'dark';
-    L.tileLayer(isDark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '' }).addTo(editStationMap);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(editStationMap);
     editStationMarker = L.marker([charger.lat, charger.lng], { draggable: true, icon: createStationIcon() }).addTo(editStationMap);
     editStationMarker.on('dragend', function() {
       var pos = editStationMarker.getLatLng();
@@ -2249,7 +2249,7 @@
         // Init mini map
         var adminEditMap = L.map('admin-edit-map', { zoomControl: false }).setView([station.lat || 27.49, station.lng || -109.94], 15);
         var isDrk = currentTheme === 'dark';
-        L.tileLayer(isDrk ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '' }).addTo(adminEditMap);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(adminEditMap);
         var adminEditMarker = L.marker([station.lat || 27.49, station.lng || -109.94], { draggable: true, icon: createStationIcon() }).addTo(adminEditMap);
         adminEditMarker.on('dragend', function() {
           var pos = adminEditMarker.getLatLng();
@@ -2355,7 +2355,7 @@
         var centerLng = userLng || -109.94;
         var adminMap = L.map('admin-create-map', { zoomControl: false }).setView([center, centerLng], 15);
         var isDrk = currentTheme === 'dark';
-        L.tileLayer(isDrk ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '' }).addTo(adminMap);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(adminMap);
         var adminMarker = L.marker([center, centerLng], { draggable: true, icon: createStationIcon() }).addTo(adminMap);
         document.getElementById('new-st-lat').value = center;
         document.getElementById('new-st-lng').value = centerLng;

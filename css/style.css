@@ -2473,3 +2473,6 @@ textarea:focus {
     width: 100%;
   }
 }
+
+/* Mapa oscuro: OSM no tiene tiles dark, se invierten por CSS */
+[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
